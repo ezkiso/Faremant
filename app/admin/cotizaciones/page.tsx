@@ -13,6 +13,10 @@ export const metadata: Metadata = { title: 'Cotizaciones B2B' };
 
 const PAGE_SIZE = 20;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+type QuoteListItem = Pick<
+  QuoteRow,
+  'id' | 'quote_number' | 'institution_name' | 'rut_empresa' | 'contact_name' | 'email' | 'status' | 'created_at'
+>;
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -29,17 +33,15 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
 
   const supabase = await createClient();
 
-  // Conteos por estado para las pestañas.
-  const countQueries = await Promise.all([
+  const countQueriesPromise = Promise.all([
     supabase.from('quotes').select('id', { count: 'exact', head: true }),
     ...QUOTE_STATUSES.map((s) => supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', s)),
   ]);
-  const totalAll = countQueries[0].count ?? 0;
-  const countByStatus = new Map<QuoteStatus, number>(
-    QUOTE_STATUSES.map((s, index) => [s, countQueries[index + 1]?.count ?? 0]),
-  );
 
-  let query = supabase.from('quotes').select('*', { count: 'exact' }).order('created_at', { ascending: false });
+  let query = supabase
+    .from('quotes')
+    .select('id, quote_number, institution_name, rut_empresa, contact_name, email, status, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false });
   if (status) query = query.eq('status', status);
   if (q) {
     query = query.or(
@@ -48,10 +50,17 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
   }
 
   const from = (page - 1) * PAGE_SIZE;
-  const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1);
+  const [countQueries, { data, count, error }] = await Promise.all([
+    countQueriesPromise,
+    query.range(from, from + PAGE_SIZE - 1),
+  ]);
+  const totalAll = countQueries[0].count ?? 0;
+  const countByStatus = new Map<QuoteStatus, number>(
+    QUOTE_STATUSES.map((s, index) => [s, countQueries[index + 1]?.count ?? 0]),
+  );
   if (error) console.error('[AdminQuotesPage]', error.message);
 
-  const quotes: QuoteRow[] = data ?? [];
+  const quotes: QuoteListItem[] = data ?? [];
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 

@@ -26,10 +26,10 @@ export const metadata: Metadata = {
     url: '/catalogo',
     images: [
       {
-        url: '/brand/og-image.png',
+        url: '/brand/og-image-logo.png',
         width: 1200,
         height: 630,
-        alt: 'FAREMANT SPA: equipamiento médico en acero inoxidable',
+        alt: 'Logo de FAREMANT SPA',
       },
     ],
   },

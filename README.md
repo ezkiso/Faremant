@@ -36,7 +36,7 @@ Verificación realizada: `npm run typecheck` sin errores y compilación de Tailw
 - Portada editable: `components/admin/HomePageContentEditor.tsx`, `lib/home-content.ts`,
   `supabase/migrations/003_editable_homepage_content.sql`
 - Datos: `lib/data/public.ts`, `lib/catalog-url.ts`, `lib/storage.ts`, `lib/utils.ts`
-- Imagen para compartir: `public/brand/og-image.png` (1200 × 630, con el logo)
+- Imagen para compartir: `public/brand/og-image-logo.png` (1200 × 630, solo el logo)
 - SQL: `supabase/migrations/002_submit_quote_sin_productos.sql` (y `schema.sql` actualizado)
 
 ## Pendientes conocidos

@@ -3,11 +3,14 @@ import Link from 'next/link';
 import { ArrowRight, ClipboardList, Hourglass, Inbox, Package } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { StatusBadge } from '@/components/admin/StatusBadge';
+import { getNewQuotesCount } from '@/lib/data/admin';
 import { createClient } from '@/lib/supabase/server';
 import { cn, formatDateTime } from '@/lib/utils';
 import type { QuoteRow } from '@/types/database';
 
 export const metadata: Metadata = { title: 'Dashboard' };
+
+type RecentQuote = Pick<QuoteRow, 'id' | 'quote_number' | 'institution_name' | 'contact_name' | 'status' | 'created_at'>;
 
 type Metric = {
   label: string;
@@ -23,13 +26,17 @@ export default async function AdminDashboardPage() {
 
   const [products, newQuotes, inReview, allQuotes, recent] = await Promise.all([
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('is_active', true),
-    supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'nueva'),
+    getNewQuotesCount(),
     supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'en_revision'),
     supabase.from('quotes').select('id', { count: 'exact', head: true }),
-    supabase.from('quotes').select('*').order('created_at', { ascending: false }).limit(5),
+    supabase
+      .from('quotes')
+      .select('id, quote_number, institution_name, contact_name, status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
   ]);
 
-  const recentQuotes: QuoteRow[] = recent.data ?? [];
+  const recentQuotes: RecentQuote[] = recent.data ?? [];
 
   const metrics: Metric[] = [
     {
@@ -41,11 +48,11 @@ export default async function AdminDashboardPage() {
     },
     {
       label: 'Cotizaciones nuevas',
-      value: newQuotes.count ?? 0,
+      value: newQuotes,
       hint: 'Pendientes de atención',
       icon: Inbox,
       href: '/admin/cotizaciones?estado=nueva',
-      highlight: (newQuotes.count ?? 0) > 0,
+      highlight: newQuotes > 0,
     },
     {
       label: 'Cotizaciones en proceso',

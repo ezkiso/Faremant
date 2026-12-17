@@ -28,11 +28,11 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const page = Math.min(500, Math.max(1, parseInt(first(params.page) ?? '1', 10) || 1));
 
   const supabase = await createClient();
-  const { data: categories } = await supabase.from('categories').select('id, name').order('display_order');
+  const categoriesQuery = supabase.from('categories').select('id, name').order('display_order');
 
   let query = supabase
     .from('products')
-    .select('*, categories(id, name, slug)', { count: 'exact' })
+    .select('id, category_id, sku, name, slug, material, images, is_featured, is_active, categories(id, name, slug)', { count: 'exact' })
     .order('created_at', { ascending: false });
 
   if (q) query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%,material.ilike.%${q}%`);
@@ -42,10 +42,13 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   if (estado === 'destacados') query = query.eq('is_featured', true);
 
   const from = (page - 1) * PAGE_SIZE;
-  const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1);
+  const [{ data: categories }, { data, count, error }] = await Promise.all([
+    categoriesQuery,
+    query.range(from, from + PAGE_SIZE - 1),
+  ]);
   if (error) console.error('[AdminProductsPage]', error.message);
 
-  const products = (data ?? []) as unknown as ProductWithCategory[];
+  const products = data ?? [];
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 

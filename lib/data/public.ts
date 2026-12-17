@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
+import { DEFAULT_HOME_CONTENT } from '@/lib/home-content';
 import type { ProductSort } from '@/lib/catalog-url';
 import type { CategoryRow, ProductRow, ProductWithCategory, SiteSettingsRow } from '@/types/database';
 
@@ -56,6 +57,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRow = {
   hero_title: 'Calidad y Confianza en Equipos Médicos',
   hero_subtitle:
     'Equipamiento clínico y mobiliario en acero inoxidable para consultas, urgencias, pabellones y centros de rehabilitación.',
+  home_content: DEFAULT_HOME_CONTENT,
   show_prices: false,
   updated_at: new Date(0).toISOString(),
 };
@@ -66,7 +68,9 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsRow> => {
   if (error) {
     logDataError('getSiteSettings', error);
   }
-  return data ?? DEFAULT_SITE_SETTINGS;
+  return data
+    ? { ...DEFAULT_SITE_SETTINGS, ...data, home_content: data.home_content ?? DEFAULT_HOME_CONTENT }
+    : DEFAULT_SITE_SETTINGS;
 });
 
 export const getActiveCategories = cache(async (): Promise<CategoryRow[]> => {

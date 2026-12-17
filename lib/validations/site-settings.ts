@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { homePageContentSchema } from '@/lib/validations/home-content';
 
 function optionalLine(max: number) {
   return z
@@ -40,6 +41,7 @@ export const siteSettingsSchema = z.object({
   address: optionalLine(300),
   hero_title: optionalLine(160),
   hero_subtitle: optionalLine(400),
+  home_content: homePageContentSchema,
   show_prices: z.boolean(),
 });
 

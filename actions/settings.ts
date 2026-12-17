@@ -17,6 +17,12 @@ export async function saveSiteSettingsAction(input: unknown): Promise<ActionResu
   const { error } = await ctx.supabase.from('site_settings').upsert({ id: 1, ...parsed.data });
   if (error) {
     console.error('[saveSiteSettingsAction]', error.code, error.message);
+    if (error.code === 'PGRST204' || error.code === '42703') {
+      return {
+        ok: false,
+        message: 'Falta aplicar la migración 003_editable_homepage_content.sql en Supabase antes de guardar.',
+      };
+    }
     if (error.code === '23514') {
       return { ok: false, message: 'Algún valor no cumple el formato esperado. Revise el formulario.' };
     }

@@ -122,7 +122,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   <tr key={product.id} className="align-middle">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="steel-stage relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-steel-light/70">
+                        <div className="steel-stage relative h-32 w-32 shrink-0 overflow-hidden rounded-lg border border-steel-light/70">
                           <ProductImage src={getPrimaryImage(product)} alt={product.name} sizes="56px" className="p-1" />
                         </div>
                         <div className="min-w-0">

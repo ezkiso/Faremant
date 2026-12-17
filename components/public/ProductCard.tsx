@@ -23,7 +23,7 @@ export function ProductCard({ product, showPrices, priority = false }: ProductCa
             alt={product.name}
             sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
             priority={priority}
-            className="transition-transform duration-300 group-hover:scale-[1.03]"
+            className="p-2 transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </div>
         {product.categories && (

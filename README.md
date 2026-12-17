@@ -1,4 +1,4 @@
-# FAREMANT SPA - Fase 2: Frontend público B2B
+# FAREMANT SPA - Sitio público y panel de administración
 
 Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
 
@@ -9,9 +9,9 @@ Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
    Define `NEXT_PUBLIC_SITE_URL` con el dominio canónico de producción (`https://faremant.vercel.app` por ahora).
    En Vercel, configura el mismo valor en las variables de entorno de Production y vuelve a desplegar.
 3. Base de datos:
-   - Proyecto nuevo: ejecutar `supabase/schema.sql` completo (ya incluye el cambio de la Fase 2).
-   - Base de la Fase 1 ya creada: ejecutar solo `supabase/migrations/002_submit_quote_sin_productos.sql`
-     (permite cotizaciones de proyecto a medida sin productos).
+   - Proyecto nuevo: ejecutar `supabase/schema.sql` completo.
+   - Proyecto existente: ejecutar las migraciones pendientes. `002_submit_quote_sin_productos.sql`
+     habilita cotizaciones de proyecto a medida; `003_editable_homepage_content.sql` habilita la edición de la portada.
 4. Supabase > Authentication: desactivar "Allow new users to sign up" y crear el usuario administrador.
 5. `npm run dev` y abrir http://localhost:3000
 
@@ -33,6 +33,8 @@ Verificación realizada: `npm run typecheck` sin errores y compilación de Tailw
 - Páginas: `app/(public)/` -> `layout.tsx`, `page.tsx`, `catalogo/page.tsx`, `catalogo/[slug]/page.tsx`, `cotizar/page.tsx`, `not-found.tsx`
 - Validación y envío: `lib/validations/quote.ts`, `actions/quotes.ts` (`submitQuoteAction`), `lib/rate-limit.ts`
 - Panel: `app/(auth)/login/`, `app/admin/`, `components/admin/`, `actions/auth.ts`, `lib/admin/`
+- Portada editable: `components/admin/HomePageContentEditor.tsx`, `lib/home-content.ts`,
+  `supabase/migrations/003_editable_homepage_content.sql`
 - Datos: `lib/data/public.ts`, `lib/catalog-url.ts`, `lib/storage.ts`, `lib/utils.ts`
 - Imagen para compartir: `public/brand/og-image.png` (1200 × 630, con el logo)
 - SQL: `supabase/migrations/002_submit_quote_sin_productos.sql` (y `schema.sql` actualizado)

@@ -3,9 +3,20 @@
 import { useState, useTransition, type ReactNode } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import { saveSiteSettingsAction } from '@/actions/settings';
+import { HomePageContentEditor } from '@/components/admin/HomePageContentEditor';
 import { ResultBanner } from '@/components/admin/ResultBanner';
 import type { ActionResult } from '@/lib/admin/types';
 import type { SiteSettingsRow } from '@/types/database';
+
+type TextSettingKey =
+  | 'company_name'
+  | 'slogan'
+  | 'phone'
+  | 'whatsapp_number'
+  | 'contact_email'
+  | 'address'
+  | 'hero_title'
+  | 'hero_subtitle';
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -29,12 +40,13 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettingsRow }) {
     address: settings.address ?? '',
     hero_title: settings.hero_title ?? '',
     hero_subtitle: settings.hero_subtitle ?? '',
+    home_content: settings.home_content,
     show_prices: settings.show_prices,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ActionResult | null>(null);
 
-  const set = (name: keyof typeof values) => (event: { target: { value: string } }) =>
+  const set = (name: TextSettingKey) => (event: { target: { value: string } }) =>
     setValues((previous) => ({ ...previous, [name]: event.target.value }));
 
   const submit = () => {
@@ -109,6 +121,12 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettingsRow }) {
           </span>
         </label>
       </section>
+
+      <HomePageContentEditor
+        content={values.home_content}
+        errors={errors}
+        onChange={(home_content) => setValues((previous) => ({ ...previous, home_content }))}
+      />
 
       <ResultBanner result={result} />
 

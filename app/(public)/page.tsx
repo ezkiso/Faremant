@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { BedDouble, Cog, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { HeroWaves, WaveDivider } from '@/components/public/Waves';
 import { ProductCard } from '@/components/public/ProductCard';
-import { CatalogCarousel, type CatalogSlide } from '@/components/public/CatalogCarousel';
+import { CatalogCarousel } from '@/components/public/CatalogCarousel';
 import { getFeaturedProducts, getSiteSettings } from '@/lib/data/public';
 import { absoluteUrl, serializeJsonLd } from '@/lib/seo';
+import type { HomePillarIcon } from '@/types/database';
 
 export const metadata: Metadata = {
   title: { absolute: 'FAREMANT SPA | Equipos médicos en acero inoxidable' },
@@ -13,41 +14,15 @@ export const metadata: Metadata = {
     'Equipamiento clínico en acero inoxidable para consultas, clínicas, hospitales y pabellones quirúrgicos en Chile.',
 };
 
-type Pillar = { icon: LucideIcon; title: string; text: string };
-
-const PILLARS: Pillar[] = [
-  {
-    icon: ShieldCheck,
-    title: 'Acero inoxidable de alta resistencia',
-    text: 'Equipos construidos para resistir la limpieza y desinfección constantes de un recinto clínico.',
-  },
-  {
-    icon: Cog,
-    title: 'Diseño robusto y seguro',
-    text: 'Estructuras estables y de movimiento seguro, pensadas para el trabajo diario del personal de salud.',
-  },
-  {
-    icon: Wrench,
-    title: 'Diseño funcional',
-    text: 'Equipos pensados para integrarse de forma práctica al trabajo cotidiano de los recintos de salud.',
-  },
-];
-
-const CATALOG_SLIDES: CatalogSlide[] = [
-  { src: '/instagram/post-01.jpg', alt: 'Camilla clínica tapizada para consulta', label: 'Camillas de consulta' },
-  { src: '/instagram/post-02.jpg', alt: 'Alargador de acero inoxidable para pabellón', label: 'Alargador para pabellón' },
-  { src: '/instagram/post-03.jpg', alt: 'Soporte para chalecos plomados', label: 'Soportes para radiología' },
-  { src: '/instagram/post-04-white.jpg', alt: 'Arco balcánico de acero inoxidable con sistema de poleas', label: 'Arco balcánico' },
-  { src: '/instagram/post-05.jpg', alt: 'Bandeja de acero inoxidable', label: 'Bandejas clínicas' },
-  { src: '/instagram/post-06.jpg', alt: 'Mueble clínico de acero inoxidable', label: 'Mobiliario clínico' },
-  { src: '/instagram/post-08.jpg', alt: 'Escabel clínico con pasamanos', label: 'Escabeles para radiología' },
-  { src: '/instagram/post-09.jpg', alt: 'Soporte articulado de pared para monitor', label: 'Soportes para monitores' },
-  { src: '/instagram/post-10.jpg', alt: 'Porta suero para sala de operaciones', label: 'Porta sueros' },
-  { src: '/instagram/post-13.jpg', alt: 'Porta suero con canastillo y soporte para tablet', label: 'Porta sueros con accesorios' },
-];
+const PILLAR_ICONS: Record<HomePillarIcon, LucideIcon> = {
+  shield: ShieldCheck,
+  cog: Cog,
+  wrench: Wrench,
+};
 
 export default async function HomePage() {
   const [settings, featured] = await Promise.all([getSiteSettings(), getFeaturedProducts(6)]);
+  const homeContent = settings.home_content;
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -99,18 +74,18 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/catalogo" className="btn-primary btn-lg">
-                Explorar Catálogo
+                {homeContent.hero_primary_label}
               </Link>
               <Link href="/cotizar" className="btn-navy btn-lg">
-                Solicitar cotización
+                {homeContent.hero_secondary_label}
               </Link>
             </div>
           </div>
 
           <div className="relative">
-            <CatalogCarousel slides={CATALOG_SLIDES} />
+            <CatalogCarousel slides={homeContent.catalog_slides} eyebrow={homeContent.carousel_eyebrow} />
             <Link href="/catalogo" className="btn-primary mt-4 w-full">
-              Explorar catálogo completo
+              {homeContent.catalog_button_label}
             </Link>
           </div>
         </div>
@@ -122,26 +97,28 @@ export default async function HomePage() {
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-balance font-display text-4xl font-bold sm:text-5xl">
-              Equipamiento pensado para el entorno clínico
+              {homeContent.about_title}
             </h2>
             <p className="mt-4 text-steel-dark">
-              En FAREMANT SPA reunimos experiencia en equipamiento clínico y acero inoxidable para apoyar el trabajo
-              diario de consultas, hospitales y centros de salud.
+              {homeContent.about_description}
             </p>
           </div>
 
           <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {PILLARS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy text-white">
-                  <Icon className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <div className="border-l-2 border-brand pl-4">
-                  <h3 className="font-display text-xl font-bold leading-tight">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-steel-dark">{text}</p>
-                </div>
-              </li>
-            ))}
+            {homeContent.pillars.map(({ id, icon, title, text }) => {
+              const Icon = PILLAR_ICONS[icon];
+              return (
+                <li key={id} className="flex gap-4">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy text-white">
+                    <Icon className="h-7 w-7" aria-hidden="true" />
+                  </span>
+                  <div className="border-l-2 border-brand pl-4">
+                    <h3 className="font-display text-xl font-bold leading-tight">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-steel-dark">{text}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
@@ -151,13 +128,11 @@ export default async function HomePage() {
         <div className="container">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-display text-4xl font-bold sm:text-5xl">Productos destacados</h2>
-              <p className="mt-2 max-w-xl text-steel-dark">
-                Equipos de nuestro catálogo clínico listos para agregar a su solicitud de cotización.
-              </p>
+              <h2 className="font-display text-4xl font-bold sm:text-5xl">{homeContent.featured_title}</h2>
+              <p className="mt-2 max-w-xl text-steel-dark">{homeContent.featured_description}</p>
             </div>
             <Link href="/catalogo" className="btn-outline self-start sm:self-auto">
-              Ver todo el catálogo
+              {homeContent.featured_catalog_label}
             </Link>
           </div>
 
@@ -169,12 +144,10 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="mt-10 rounded-2xl border border-dashed border-steel-light bg-white p-10 text-center">
-              <p className="font-semibold">Estamos actualizando el catálogo.</p>
-              <p className="mt-1 text-sm text-steel-dark">
-                Mientras tanto, envíenos su requerimiento y le prepararemos una propuesta.
-              </p>
+              <p className="font-semibold">{homeContent.empty_featured_title}</p>
+              <p className="mt-1 text-sm text-steel-dark">{homeContent.empty_featured_description}</p>
               <Link href="/cotizar" className="btn-primary mt-5">
-                Solicitar cotización
+                {homeContent.empty_featured_cta_label}
               </Link>
             </div>
           )}
@@ -188,17 +161,17 @@ export default async function HomePage() {
             <div className="bg-waves-bottom absolute inset-0 opacity-90" aria-hidden="true" />
             <div className="relative mx-auto max-w-2xl">
               <h2 className="text-balance font-display text-4xl font-bold text-white sm:text-5xl">
-                ¿Busca equipamiento para su recinto?
+                {homeContent.cta_title}
               </h2>
               <p className="mt-4 text-lg text-slate-200">
-                Consulte por los equipos del catálogo y reciba asesoría para su cotización.
+                {homeContent.cta_description}
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/cotizar" className="btn-white btn-lg">
-                  Enviar mi requerimiento
+                  {homeContent.cta_primary_label}
                 </Link>
                 <Link href="/catalogo" className="btn-ghost-light btn-lg">
-                  Explorar catálogo
+                  {homeContent.cta_secondary_label}
                 </Link>
               </div>
             </div>

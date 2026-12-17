@@ -160,6 +160,43 @@ export type QuoteItemInsert = {
 
 export type QuoteItemUpdate = Partial<QuoteItemInsert>;
 
+export type HomePillarIcon = 'shield' | 'cog' | 'wrench';
+
+export type HomePillar = {
+  id: string;
+  icon: HomePillarIcon;
+  title: string;
+  text: string;
+};
+
+export type HomeCarouselSlide = {
+  id: string;
+  src: string;
+  alt: string;
+  label: string;
+};
+
+export type HomePageContent = {
+  hero_primary_label: string;
+  hero_secondary_label: string;
+  carousel_eyebrow: string;
+  catalog_button_label: string;
+  catalog_slides: HomeCarouselSlide[];
+  about_title: string;
+  about_description: string;
+  pillars: HomePillar[];
+  featured_title: string;
+  featured_description: string;
+  featured_catalog_label: string;
+  empty_featured_title: string;
+  empty_featured_description: string;
+  empty_featured_cta_label: string;
+  cta_title: string;
+  cta_description: string;
+  cta_primary_label: string;
+  cta_secondary_label: string;
+};
+
 // -----------------------------------------------------------------------------
 // site_settings (fila única, id = 1)
 // -----------------------------------------------------------------------------
@@ -173,6 +210,7 @@ export type SiteSettingsRow = {
   address: string | null;
   hero_title: string | null;
   hero_subtitle: string | null;
+  home_content: HomePageContent;
   show_prices: boolean;
   updated_at: string;
 };
@@ -187,6 +225,7 @@ export type SiteSettingsInsert = {
   address?: string | null;
   hero_title?: string | null;
   hero_subtitle?: string | null;
+  home_content?: HomePageContent;
   show_prices?: boolean;
   updated_at?: string;
 };

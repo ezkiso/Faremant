@@ -5,6 +5,7 @@ import { HeroWaves, WaveDivider } from '@/components/public/Waves';
 import { ProductCard } from '@/components/public/ProductCard';
 import { CatalogCarousel, type CatalogSlide } from '@/components/public/CatalogCarousel';
 import { getFeaturedProducts, getSiteSettings } from '@/lib/data/public';
+import { absoluteUrl, serializeJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: { absolute: 'FAREMANT SPA | Equipos médicos en acero inoxidable' },
@@ -47,9 +48,39 @@ const CATALOG_SLIDES: CatalogSlide[] = [
 
 export default async function HomePage() {
   const [settings, featured] = await Promise.all([getSiteSettings(), getFeaturedProducts(6)]);
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: settings.company_name,
+    url: absoluteUrl('/'),
+    logo: absoluteUrl('/brand/logo-faremant.jpg'),
+    ...(settings.phone || settings.contact_email
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            availableLanguage: 'Spanish',
+            ...(settings.phone ? { telephone: settings.phone } : {}),
+            ...(settings.contact_email ? { email: settings.contact_email } : {}),
+          },
+        }
+      : {}),
+  };
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: settings.company_name,
+    url: absoluteUrl('/'),
+    inLanguage: 'es-CL',
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }} />
       {/* Héroe */}
       <section className="relative overflow-hidden bg-clinical">
         <HeroWaves idPrefix="home-hero" />

@@ -18,6 +18,13 @@ export const metadata: Metadata = {
   title: 'Catálogo Clínico',
   description:
     'Catálogo de equipos médicos en acero inoxidable para pabellones quirúrgicos, movilidad y traslado, rehabilitación y mobiliario clínico.',
+  alternates: { canonical: '/catalogo' },
+  openGraph: {
+    title: 'Catálogo Clínico de FAREMANT SPA',
+    description:
+      'Equipos médicos en acero inoxidable para pabellones quirúrgicos, movilidad, rehabilitación y mobiliario clínico.',
+    url: '/catalogo',
+  },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

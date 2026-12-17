@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import type { ProductSort } from '@/lib/catalog-url';
-import type { CategoryRow, ProductWithCategory, SiteSettingsRow } from '@/types/database';
+import type { CategoryRow, ProductRow, ProductWithCategory, SiteSettingsRow } from '@/types/database';
 
 const PRODUCT_SELECT = '*, categories(id, name, slug)';
 export const CATALOG_PAGE_SIZE = 12;
@@ -168,6 +168,39 @@ export async function getCatalogProducts(
     return { products: filtered.slice((query.page - 1) * CATALOG_PAGE_SIZE, query.page * CATALOG_PAGE_SIZE), total: filtered.length };
   }
   return { products, total: count ?? 0 };
+}
+
+export type ProductSitemapEntry = Pick<ProductRow, 'slug' | 'updated_at'>;
+
+export async function getActiveProductSitemapEntries(): Promise<ProductSitemapEntry[]> {
+  const supabase = await createClient();
+  const pageSize = 500;
+  const entries: ProductSitemapEntry[] = [];
+
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from('products')
+      .select('slug, updated_at')
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false })
+      .order('slug', { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      logDataError('getActiveProductSitemapEntries', error);
+      return FALLBACK_PRODUCTS.filter((product) => product.is_active).map(({ slug, updated_at }) => ({
+        slug,
+        updated_at,
+      }));
+    }
+
+    entries.push(...(data ?? []));
+    if (!data || data.length < pageSize) break;
+  }
+
+  return entries.length
+    ? entries
+    : FALLBACK_PRODUCTS.filter((product) => product.is_active).map(({ slug, updated_at }) => ({ slug, updated_at }));
 }
 
 function filterFallbackCatalog(products: ProductWithCategory[], query: CatalogQuery): ProductWithCategory[] {

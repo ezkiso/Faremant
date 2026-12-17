@@ -9,6 +9,25 @@ type FooterProps = {
   settings: SiteSettingsRow;
 };
 
+function InstagramGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 const QUICK_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/catalogo', label: 'Catálogo Clínico' },
@@ -82,6 +101,18 @@ export function Footer({ settings }: FooterProps) {
                   </a>
                 </li>
               )}
+              <li>
+                <a
+                  href="https://www.instagram.com/mariajose.faremantspa/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visita el Instagram de FAREMANT SPA"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-2 font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  <InstagramGlyph className="h-4 w-4" />
+                  Instagram
+                </a>
+              </li>
             </ul>
           </div>
         </div>

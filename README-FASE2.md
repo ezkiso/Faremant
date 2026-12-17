@@ -6,6 +6,8 @@ Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
 
 1. `npm install`
 2. Copiar `.env.example` a `.env.local` y completar la URL y la anon key de Supabase.
+   Define `NEXT_PUBLIC_SITE_URL` con el dominio canónico de producción (`https://faremant.vercel.app` por ahora).
+   En Vercel, configura el mismo valor en las variables de entorno de Production y vuelve a desplegar.
 3. Base de datos:
    - Proyecto nuevo: ejecutar `supabase/schema.sql` completo (ya incluye el cambio de la Fase 2).
    - Base de la Fase 1 ya creada: ejecutar solo `supabase/migrations/002_submit_quote_sin_productos.sql`

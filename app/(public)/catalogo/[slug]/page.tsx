@@ -7,6 +7,7 @@ import { ProductGallery } from '@/components/public/ProductGallery';
 import { ProductPurchasePanel } from '@/components/public/ProductPurchasePanel';
 import { getProductBySlug, getRelatedProducts, getSiteSettings } from '@/lib/data/public';
 import { formatClp, formatSpecValue, getProductImages, humanizeKey } from '@/lib/utils';
+import { absoluteUrl, makeMetaDescription, serializeJsonLd } from '@/lib/seo';
 import type { Json } from '@/types/database';
 
 type RouteParams = Promise<{ slug: string }>;
@@ -17,17 +18,27 @@ export async function generateMetadata({ params }: { params: RouteParams }): Pro
   if (!product) return { title: 'Producto no encontrado' };
 
   const images = getProductImages(product);
-  const galleryMedia = product.images.length > 0 ? product.images : images;
+  const description = makeMetaDescription(
+    product.short_description,
+    `${product.name}, equipo clínico en ${product.material ?? 'acero inoxidable'} de FAREMANT SPA.`,
+  );
+  const productUrl = absoluteUrl(`/catalogo/${product.slug}`);
+  const socialImages = images.slice(0, 1).map((image) => ({ url: absoluteUrl(image), alt: product.name }));
   return {
     title: product.name,
-    description:
-      product.short_description ??
-      `${product.name}, equipo clínico en ${product.material ?? 'acero inoxidable'} de FAREMANT SPA.`,
+    description,
     alternates: { canonical: `/catalogo/${product.slug}` },
     openGraph: {
       title: product.name,
-      description: product.short_description ?? undefined,
-      images: images.slice(0, 1),
+      description,
+      url: productUrl,
+      images: socialImages,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.name,
+      description,
+      images: socialImages.map(({ url }) => url),
     },
   };
 }
@@ -57,22 +68,63 @@ export default async function ProductPage({ params }: { params: RouteParams }) {
     ...toSpecRows(product.technical_specs),
   ];
 
-  const jsonLd = {
+  const productUrl = absoluteUrl(`/catalogo/${product.slug}`);
+  const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     sku: product.sku,
+    url: productUrl,
+    ...(images.length > 0 ? { image: images.map((image) => absoluteUrl(image)) } : {}),
     description: product.short_description ?? product.full_description ?? undefined,
     material: product.material ?? undefined,
     category: product.categories?.name,
     brand: { '@type': 'Brand', name: settings.company_name },
+    ...(settings.show_prices && product.price_clp !== null
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'CLP',
+            price: product.price_clp,
+            url: productUrl,
+          },
+        }
+      : {}),
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'Catálogo Clínico', item: absoluteUrl('/catalogo') },
+      ...(product.categories
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.categories.name,
+              item: absoluteUrl(`/catalogo?categoria=${encodeURIComponent(product.categories.slug)}`),
+            },
+          ]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: product.categories ? 4 : 3,
+        name: product.name,
+        item: productUrl,
+      },
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
 
       <div className="bg-clinical">

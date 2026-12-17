@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Inter } from 'next/font/google';
-import { env } from '@/lib/env';
+import { SITE_URL, absoluteUrl } from '@/lib/seo';
 import './globals.css';
+
+const siteDescription =
+  'Equipamiento clínico y mobiliario en acero inoxidable para consultas, clínicas, hospitales y pabellones en Chile.';
 
 const fontSans = Inter({
   subsets: ['latin'],
@@ -17,18 +20,40 @@ const fontDisplay = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
     template: '%s | FAREMANT SPA',
   },
-  description:
-    'Equipamiento clínico y mobiliario en acero inoxidable para consultas, clínicas, hospitales y pabellones en Chile.',
+  description: siteDescription,
   applicationName: 'FAREMANT SPA',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     locale: 'es_CL',
     siteName: 'FAREMANT SPA',
+    title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
+    description: siteDescription,
+    url: SITE_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
+    description: siteDescription,
+    images: [absoluteUrl('/opengraph-image')],
   },
 };
 

@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --nav-h: 4.5rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-bold tracking-tight text-navy;
+  }
+
+  ::selection {
+    @apply bg-brand text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Componentes reutilizables                                           */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-2 text-[13px];
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+  }
+
+  .btn-navy {
+    @apply btn bg-navy text-white hover:bg-navy-800;
+  }
+
+  .btn-outline {
+    @apply btn border border-steel-light bg-white text-navy hover:border-brand hover:text-brand;
+  }
+
+  .btn-ghost-light {
+    @apply btn border border-white/30 bg-white/5 text-white hover:bg-white/15;
+  }
+
+  .btn-white {
+    @apply btn bg-white text-navy hover:bg-clinical;
+  }
+
+  .btn-whatsapp {
+    @apply btn bg-[#128C4A] text-white hover:bg-[#0F7A40];
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-navy;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-steel-light bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-steel/70 transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .field-input[aria-invalid='true'] {
+    @apply border-red-600 focus:border-red-600 focus:ring-red-600/20;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-[13px] font-medium text-red-700;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700;
+  }
+
+  .badge-steel {
+    @apply inline-flex items-center rounded-full bg-clinical px-2.5 py-1 text-xs font-semibold text-steel-dark ring-1 ring-inset ring-steel-light;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-steel-light/70 bg-white shadow-card;
+  }
+
+  /* Escenario de acero: fondo blanco puro con brillo suave detrás del equipo. */
+  .steel-stage {
+    @apply relative bg-steel-sheen;
+  }
+
+  .section-pad {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilidades de ondas azules (alternativa CSS a <WaveDivider />)       */
+/* ------------------------------------------------------------------ */
+@layer utilities {
+  .bg-waves-bottom {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%230055B8'/%3E%3Cstop offset='1' stop-color='%237DB6F5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,96 C240,40 480,40 720,88 C960,136 1200,136 1440,72 L1440,160 L0,160 Z' fill='url(%23g)' fill-opacity='.35'/%3E%3Cpath d='M0,120 C280,70 520,70 760,108 C1000,146 1240,140 1440,100 L1440,160 L0,160 Z' fill='url(%23g)' fill-opacity='.7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    background-size: 100% 8rem;
+  }
+
+  .bg-waves-top {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%230055B8'/%3E%3Cstop offset='1' stop-color='%237DB6F5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(180 720 80)'%3E%3Cpath d='M0,96 C240,40 480,40 720,88 C960,136 1200,136 1440,72 L1440,160 L0,160 Z' fill='url(%23g)' fill-opacity='.35'/%3E%3Cpath d='M0,120 C280,70 520,70 760,108 C1000,146 1240,140 1440,100 L1440,160 L0,160 Z' fill='url(%23g)' fill-opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: top center;
+    background-size: 100% 8rem;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}

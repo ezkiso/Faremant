@@ -1,0 +1,36 @@
+# FAREMANT SPA - Fase 2: Frontend público B2B
+
+Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
+
+## Puesta en marcha
+
+1. `npm install`
+2. Copiar `.env.example` a `.env.local` y completar la URL y la anon key de Supabase.
+3. Base de datos:
+   - Proyecto nuevo: ejecutar `supabase/schema.sql` completo (ya incluye el cambio de la Fase 2).
+   - Base de la Fase 1 ya creada: ejecutar solo `supabase/migrations/002_submit_quote_sin_productos.sql`
+     (permite cotizaciones de proyecto a medida sin productos).
+4. Supabase > Authentication: desactivar "Allow new users to sign up" y crear el usuario administrador.
+5. `npm run dev` y abrir http://localhost:3000
+
+Versiones: Next.js 15, React 19, Tailwind 3.4 y Zod 3 (no actualizar a Zod 4 sin ajustar `required_error`).
+Verificación realizada: `npm run typecheck` sin errores y compilación de Tailwind correcta.
+
+## Archivos nuevos o modificados en la Fase 2
+
+- Estilos: `tailwind.config.ts`, `app/globals.css`, `app/layout.tsx`, `components/public/Waves.tsx`
+- Carrito: `context/QuoteCartContext.tsx`
+- Navegación y tarjetas: `Navbar`, `Footer`, `ProductCard`, `BrandLogo`, `ProductImage`, `QuantityStepper`,
+  `AddToQuoteButton`, `CatalogFilters`, `ProductGallery`, `ProductPurchasePanel`, `QuoteForm` (en `components/public/`)
+- Páginas: `app/(public)/` -> `layout.tsx`, `page.tsx`, `catalogo/page.tsx`, `catalogo/[slug]/page.tsx`, `cotizar/page.tsx`, `not-found.tsx`
+- Validación y envío: `lib/validations/quote.ts`, `actions/quotes.ts` (`submitQuoteAction`), `lib/rate-limit.ts`
+- Datos: `lib/data/public.ts`, `lib/catalog-url.ts`, `lib/utils.ts`
+- SQL: `supabase/migrations/002_submit_quote_sin_productos.sql` (y `schema.sql` actualizado)
+
+## Pendientes conocidos
+
+- El producto semilla no tiene fotos en Storage: mientras tanto se usa `public/brand/alargador-pabellon.jpg`
+  (la ficha gráfica completa). Al subir fotos desde /admin (Fase 3), esas fotos tienen prioridad.
+- Teléfono, WhatsApp, correo y dirección se completan en `site_settings`; sin WhatsApp, los botones de WhatsApp se ocultan.
+- El límite de envíos (5 cada 10 min por IP) es en memoria: sirve como freno básico. Para protección fuerte,
+  agregar Cloudflare Turnstile o un contador compartido en una fase posterior.

@@ -15,6 +15,12 @@ Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
 4. Supabase > Authentication: desactivar "Allow new users to sign up" y crear el usuario administrador.
 5. `npm run dev` y abrir http://localhost:3000
 
+## Acceso al panel
+
+- Abrir `/login` para iniciar sesión; `/admin` redirige allí si no hay una sesión activa.
+- El panel requiere un usuario creado previamente en Supabase Authentication. No hay registro público.
+- Tras iniciar sesión, `/admin` permite administrar productos, categorías, cotizaciones y configuración.
+
 Versiones: Next.js 15, React 19, Tailwind 3.4 y Zod 3 (no actualizar a Zod 4 sin ajustar `required_error`).
 Verificación realizada: `npm run typecheck` sin errores y compilación de Tailwind correcta.
 
@@ -26,7 +32,9 @@ Verificación realizada: `npm run typecheck` sin errores y compilación de Tailw
   `AddToQuoteButton`, `CatalogFilters`, `ProductGallery`, `ProductPurchasePanel`, `QuoteForm` (en `components/public/`)
 - Páginas: `app/(public)/` -> `layout.tsx`, `page.tsx`, `catalogo/page.tsx`, `catalogo/[slug]/page.tsx`, `cotizar/page.tsx`, `not-found.tsx`
 - Validación y envío: `lib/validations/quote.ts`, `actions/quotes.ts` (`submitQuoteAction`), `lib/rate-limit.ts`
-- Datos: `lib/data/public.ts`, `lib/catalog-url.ts`, `lib/utils.ts`
+- Panel: `app/(auth)/login/`, `app/admin/`, `components/admin/`, `actions/auth.ts`, `lib/admin/`
+- Datos: `lib/data/public.ts`, `lib/catalog-url.ts`, `lib/storage.ts`, `lib/utils.ts`
+- Imagen para compartir: `public/brand/og-image.png` (1200 × 630, con el logo)
 - SQL: `supabase/migrations/002_submit_quote_sin_productos.sql` (y `schema.sql` actualizado)
 
 ## Pendientes conocidos

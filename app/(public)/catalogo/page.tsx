@@ -24,6 +24,14 @@ export const metadata: Metadata = {
     description:
       'Equipos médicos en acero inoxidable para pabellones quirúrgicos, movilidad, rehabilitación y mobiliario clínico.',
     url: '/catalogo',
+    images: [
+      {
+        url: '/brand/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'FAREMANT SPA: equipamiento médico en acero inoxidable',
+      },
+    ],
   },
 };
 

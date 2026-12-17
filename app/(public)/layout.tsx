@@ -1,7 +1,10 @@
 import { Footer } from '@/components/public/Footer';
 import { Navbar } from '@/components/public/Navbar';
+import { WhatsAppFloatingButton } from '@/components/public/WhatsAppFloatingButton';
 import { QuoteCartProvider } from '@/context/QuoteCartContext';
 import { getSiteSettings } from '@/lib/data/public';
+
+const FLOATING_WHATSAPP_NUMBER = '+56961268071';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings();
@@ -19,6 +22,10 @@ export default async function PublicLayout({ children }: { children: React.React
         {children}
       </main>
       <Footer settings={settings} />
+      <WhatsAppFloatingButton
+        companyName={settings.company_name}
+        phoneNumber={FLOATING_WHATSAPP_NUMBER}
+      />
     </QuoteCartProvider>
   );
 }

@@ -48,12 +48,20 @@ export const metadata: Metadata = {
     title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
     description: siteDescription,
     url: SITE_URL,
+    images: [
+      {
+        url: '/brand/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'FAREMANT SPA: equipamiento médico en acero inoxidable',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
     description: siteDescription,
-    images: [absoluteUrl('/opengraph-image')],
+    images: [absoluteUrl('/brand/og-image.png')],
   },
 };
 

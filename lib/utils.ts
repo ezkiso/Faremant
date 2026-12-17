@@ -55,3 +55,30 @@ export function buildWhatsAppUrl(number: string | null | undefined, message: str
   if (digits.length < 8 || digits.length > 15) return null;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+/** Convierte texto a slug URL-safe (sin tildes, minúsculas, guiones). */
+export function slugify(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+}
+
+const dateTimeFormatter = new Intl.DateTimeFormat('es-CL', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'America/Santiago',
+});
+
+export function formatDateTime(value: string): string {
+  return dateTimeFormatter.format(new Date(value));
+}
+
+const dateFormatter = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeZone: 'America/Santiago' });
+
+export function formatDate(value: string): string {
+  return dateFormatter.format(new Date(value));
+}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BedDouble, Cog, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { HeroWaves, WaveDivider } from '@/components/public/Waves';
 import { ProductCard } from '@/components/public/ProductCard';
-import { CatalogCarousel } from '@/components/public/CatalogCarousel';
+import { ProductsCarousel } from '@/components/public/ProductsCarousel';
 import { getFeaturedProducts, getSiteSettings } from '@/lib/data/public';
 import { absoluteUrl, serializeJsonLd } from '@/lib/seo';
 import type { HomePillarIcon } from '@/types/database';
@@ -21,7 +21,7 @@ const PILLAR_ICONS: Record<HomePillarIcon, LucideIcon> = {
 };
 
 export default async function HomePage() {
-  const [settings, featured] = await Promise.all([getSiteSettings(), getFeaturedProducts(6)]);
+  const [settings, featured] = await Promise.all([getSiteSettings(), getFeaturedProducts()]);
   const homeContent = settings.home_content;
   const organizationJsonLd = {
     '@context': 'https://schema.org',
@@ -59,8 +59,8 @@ export default async function HomePage() {
       {/* Héroe */}
       <section className="relative overflow-hidden bg-clinical">
         <HeroWaves idPrefix="home-hero" />
-        <div className="container relative grid items-center gap-10 pb-24 pt-12 sm:pb-28 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-32 lg:pt-20">
-          <div>
+        <div className="container relative pb-24 pt-12 sm:pb-28 sm:pt-16 lg:pb-32 lg:pt-20">
+          <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-brand shadow-sm ring-1 ring-steel-light">
               <BedDouble className="h-4 w-4" aria-hidden="true" />
               {settings.slogan ?? 'Soluciones que mantienen la salud'}
@@ -80,13 +80,6 @@ export default async function HomePage() {
                 {homeContent.hero_secondary_label}
               </Link>
             </div>
-          </div>
-
-          <div className="relative">
-            <CatalogCarousel slides={homeContent.catalog_slides} eyebrow={homeContent.carousel_eyebrow} />
-            <Link href="/catalogo" className="btn-primary mt-4 w-full">
-              {homeContent.catalog_button_label}
-            </Link>
           </div>
         </div>
         <WaveDivider className="absolute inset-x-0 bottom-0 text-white" idPrefix="home-hero-div" />
@@ -137,11 +130,13 @@ export default async function HomePage() {
           </div>
 
           {featured.length > 0 ? (
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ProductsCarousel itemCount={featured.length}>
               {featured.map((product, index) => (
-                <ProductCard key={product.id} product={product} showPrices={settings.show_prices} priority={index < 3} />
+                <div key={product.id} className="w-[85vw] max-w-sm shrink-0 snap-start sm:w-80">
+                  <ProductCard product={product} showPrices={settings.show_prices} priority={index === 0} />
+                </div>
               ))}
-            </div>
+            </ProductsCarousel>
           ) : (
             <div className="mt-10 rounded-2xl border border-dashed border-steel-light bg-white p-10 text-center">
               <p className="font-semibold">{homeContent.empty_featured_title}</p>

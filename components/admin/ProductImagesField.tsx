@@ -114,6 +114,7 @@ export function ProductImagesField({ images, onChange, onUploaded, onRemove, err
           type="file"
           multiple
           accept="image/webp,image/png,image/jpeg"
+          aria-invalid={Boolean(error)}
           className="sr-only"
           onChange={(event) => {
             if (event.target.files) void uploadFiles(event.target.files);

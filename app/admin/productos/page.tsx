@@ -96,7 +96,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             <option value="">Todos los estados</option>
             <option value="activos">Activos</option>
             <option value="inactivos">Inactivos</option>
-            <option value="destacados">Destacados</option>
+            <option value="destacados">En carrusel</option>
           </select>
         </div>
         <button type="submit" className="btn-navy">Filtrar</button>
@@ -138,7 +138,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         <ActiveBadge active={product.is_active} />
-                        {product.is_featured && <span className="badge">Destacado</span>}
+                        {product.is_featured && <span className="badge">En carrusel</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3">

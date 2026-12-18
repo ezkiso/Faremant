@@ -87,21 +87,19 @@ export const getActiveCategories = cache(async (): Promise<CategoryRow[]> => {
   return data?.length ? data : FALLBACK_CATEGORIES;
 });
 
-export async function getFeaturedProducts(limit = 6): Promise<ProductWithCategory[]> {
+export async function getFeaturedProducts(): Promise<ProductWithCategory[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('products')
     .select(PRODUCT_SELECT)
     .eq('is_active', true)
     .eq('is_featured', true)
-    .order('created_at', { ascending: false })
-    .limit(limit);
+    .order('created_at', { ascending: false });
   if (error) {
     logDataError('getFeaturedProducts', error);
-    return FALLBACK_PRODUCTS.filter((product) => product.is_featured).slice(0, limit);
+    return FALLBACK_PRODUCTS.filter((product) => product.is_featured);
   }
-  const products = (data ?? []) as unknown as ProductWithCategory[];
-  return products.length ? products : FALLBACK_PRODUCTS.filter((product) => product.is_featured).slice(0, limit);
+  return (data ?? []) as unknown as ProductWithCategory[];
 }
 
 /** Elimina caracteres con significado especial en filtros PostgREST / ILIKE. */

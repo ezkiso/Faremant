@@ -1,26 +1,6 @@
 import { z } from 'zod';
-import { isProductImageUrl } from '@/lib/storage';
 
 const idSchema = z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9-]+$/);
-
-function isAllowedImageSource(value: string): boolean {
-  if (value.startsWith('/') && !value.startsWith('//')) {
-    return !value.split(/[?#]/, 1)[0].split('/').includes('..');
-  }
-  return isProductImageUrl(value);
-}
-
-export const homeCarouselSlideSchema = z.object({
-  id: idSchema,
-  src: z
-    .string()
-    .trim()
-    .min(1, 'Seleccione o indique una imagen')
-    .max(2048)
-    .refine(isAllowedImageSource, 'Use una imagen del sitio o súbala desde el panel'),
-  alt: z.string().trim().min(3, 'Describa la imagen').max(240),
-  label: z.string().trim().min(2, 'Ingrese el nombre del producto').max(120),
-});
 
 export const homePillarSchema = z.object({
   id: idSchema,
@@ -32,9 +12,6 @@ export const homePillarSchema = z.object({
 export const homePageContentSchema = z.object({
   hero_primary_label: z.string().trim().min(2).max(60),
   hero_secondary_label: z.string().trim().min(2).max(60),
-  carousel_eyebrow: z.string().trim().min(2).max(40),
-  catalog_button_label: z.string().trim().min(2).max(60),
-  catalog_slides: z.array(homeCarouselSlideSchema).min(1, 'Agregue al menos una imagen').max(20),
   about_title: z.string().trim().min(3).max(160),
   about_description: z.string().trim().min(3).max(700),
   pillars: z.array(homePillarSchema).min(1, 'Agregue al menos una característica').max(6),

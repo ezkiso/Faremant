@@ -169,19 +169,9 @@ export type HomePillar = {
   text: string;
 };
 
-export type HomeCarouselSlide = {
-  id: string;
-  src: string;
-  alt: string;
-  label: string;
-};
-
 export type HomePageContent = {
   hero_primary_label: string;
   hero_secondary_label: string;
-  carousel_eyebrow: string;
-  catalog_button_label: string;
-  catalog_slides: HomeCarouselSlide[];
   about_title: string;
   about_description: string;
   pillars: HomePillar[];

@@ -38,7 +38,7 @@ export function ProductRowActions({ id, slug, name, isActive, isFeatured }: Prod
           disabled={isPending}
           onClick={() => toggle('is_featured', !isFeatured)}
           aria-pressed={isFeatured}
-          aria-label={isFeatured ? `Quitar ${name} de destacados` : `Destacar ${name}`}
+          aria-label={isFeatured ? `Quitar ${name} del carrusel` : `Agregar ${name} al carrusel`}
           className={cn('rounded-lg p-2 hover:bg-clinical', isFeatured ? 'text-amber-500' : 'text-steel')}
         >
           <Star className="h-4 w-4" fill={isFeatured ? 'currentColor' : 'none'} aria-hidden="true" />

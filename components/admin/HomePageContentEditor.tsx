@@ -1,12 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
-import { uploadHomeImageAction } from '@/actions/home-content';
-import { isProductImageUrl } from '@/lib/storage';
-import { validateImageMeta } from '@/lib/validations/image-upload';
-import type { HomeCarouselSlide, HomePageContent, HomePillar, HomePillarIcon } from '@/types/database';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import type { HomePageContent, HomePillar, HomePillarIcon } from '@/types/database';
 
 type HomePageContentEditorProps = {
   content: HomePageContent;
@@ -46,65 +42,9 @@ function Field({
   );
 }
 
-function canPreviewImage(src: string): boolean {
-  return (src.startsWith('/') && !src.startsWith('//')) || isProductImageUrl(src);
-}
-
 export function HomePageContentEditor({ content, errors, onChange }: HomePageContentEditorProps) {
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
-  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
-
   const update = <K extends keyof HomePageContent>(key: K, value: HomePageContent[K]) => {
     onChange({ ...content, [key]: value });
-  };
-
-  const updateSlide = (id: string, patch: Partial<HomeCarouselSlide>) => {
-    update(
-      'catalog_slides',
-      content.catalog_slides.map((slide) => (slide.id === id ? { ...slide, ...patch } : slide)),
-    );
-  };
-
-  const moveSlide = (index: number, direction: -1 | 1) => {
-    const target = index + direction;
-    if (target < 0 || target >= content.catalog_slides.length) return;
-    const slides = [...content.catalog_slides];
-    [slides[index], slides[target]] = [slides[target], slides[index]];
-    update('catalog_slides', slides);
-  };
-
-  const uploadSlideImage = async (slideId: string, file: File) => {
-    setUploadMessage(null);
-    const metaError = validateImageMeta({ size: file.size, type: file.type, name: file.name });
-    if (metaError) {
-      setUploadMessage(metaError);
-      return;
-    }
-
-    const formData = new FormData();
-    formData.set('file', file);
-    setUploadingId(slideId);
-
-    try {
-      const result = await uploadHomeImageAction(formData);
-      if (!result.ok) {
-        setUploadMessage(result.message);
-        return;
-      }
-      updateSlide(slideId, { src: result.url });
-    } catch {
-      setUploadMessage(`No pudimos subir “${file.name}”. Revise su conexión e intente nuevamente.`);
-    } finally {
-      setUploadingId(null);
-    }
-  };
-
-  const addSlide = () => {
-    if (content.catalog_slides.length >= 20) return;
-    update('catalog_slides', [
-      ...content.catalog_slides,
-      { id: `slide-${crypto.randomUUID()}`, src: '', alt: '', label: '' },
-    ]);
   };
 
   const addPillar = () => {
@@ -156,153 +96,6 @@ export function HomePageContentEditor({ content, errors, onChange }: HomePageCon
             />
           </Field>
         </div>
-      </section>
-
-      <section className="surface-card space-y-5 p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-bold">Carrusel del catálogo</h2>
-            <p className="mt-1 text-sm text-steel-dark">Suba imágenes, edite sus textos y cambie el orden de aparición.</p>
-          </div>
-          <button
-            type="button"
-            onClick={addSlide}
-            disabled={content.catalog_slides.length >= 20}
-            className="btn-outline btn-sm"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Agregar imagen
-          </button>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="home-carousel-eyebrow" label="Etiqueta" error={fieldError('carousel_eyebrow')}>
-            <input
-              id="home-carousel-eyebrow"
-              value={content.carousel_eyebrow}
-              maxLength={40}
-              onChange={(event) => update('carousel_eyebrow', event.target.value)}
-              className="field-input"
-            />
-          </Field>
-          <Field id="home-catalog-button-label" label="Botón bajo el carrusel" error={fieldError('catalog_button_label')}>
-            <input
-              id="home-catalog-button-label"
-              value={content.catalog_button_label}
-              maxLength={60}
-              onChange={(event) => update('catalog_button_label', event.target.value)}
-              className="field-input"
-            />
-          </Field>
-        </div>
-        {fieldError('catalog_slides') && <p role="alert" className="field-error">{fieldError('catalog_slides')}</p>}
-        {uploadMessage && <p role="alert" className="field-error">{uploadMessage}</p>}
-
-        <ol className="space-y-4">
-          {content.catalog_slides.map((slide, index) => {
-            const prefix = `catalog_slides.${index}`;
-            const isPreviewable = canPreviewImage(slide.src);
-
-            return (
-              <li key={slide.id} className="rounded-xl border border-steel-light/70 p-4">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <p className="font-semibold">Imagen {index + 1}</p>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => moveSlide(index, -1)}
-                      aria-label={`Subir imagen ${index + 1}`}
-                      className="rounded-lg p-2 text-navy hover:bg-clinical disabled:text-steel-light"
-                    >
-                      <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === content.catalog_slides.length - 1}
-                      onClick={() => moveSlide(index, 1)}
-                      aria-label={`Bajar imagen ${index + 1}`}
-                      className="rounded-lg p-2 text-navy hover:bg-clinical disabled:text-steel-light"
-                    >
-                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => update('catalog_slides', content.catalog_slides.filter((item) => item.id !== slide.id))}
-                      aria-label={`Eliminar imagen ${index + 1}`}
-                      className="rounded-lg p-2 text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-[180px_1fr]">
-                  <div>
-                    {isPreviewable ? (
-                      <div className="relative aspect-square overflow-hidden rounded-lg bg-clinical">
-                        <Image src={slide.src} alt={slide.alt} fill sizes="180px" className="object-contain p-2" />
-                      </div>
-                    ) : (
-                      <div className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-steel-light bg-clinical text-sm text-steel">
-                        Suba una imagen
-                      </div>
-                    )}
-                    <label className="btn-outline btn-sm mt-2 w-full cursor-pointer">
-                      {uploadingId === slide.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      {uploadingId === slide.id ? 'Subiendo…' : 'Subir imagen'}
-                      <input
-                        type="file"
-                        accept="image/webp,image/png,image/jpeg"
-                        disabled={uploadingId !== null}
-                        className="sr-only"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          event.target.value = '';
-                          if (file) void uploadSlideImage(slide.id, file);
-                        }}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="space-y-4">
-                    <Field id={`home-slide-src-${slide.id}`} label="Ruta de imagen" error={fieldError(`${prefix}.src`)}>
-                      <input
-                        id={`home-slide-src-${slide.id}`}
-                        value={slide.src}
-                        maxLength={2048}
-                        onChange={(event) => updateSlide(slide.id, { src: event.target.value })}
-                        placeholder="/instagram/imagen.jpg"
-                        className="field-input"
-                      />
-                    </Field>
-                    <Field id={`home-slide-label-${slide.id}`} label="Nombre mostrado" error={fieldError(`${prefix}.label`)}>
-                      <input
-                        id={`home-slide-label-${slide.id}`}
-                        value={slide.label}
-                        maxLength={120}
-                        onChange={(event) => updateSlide(slide.id, { label: event.target.value })}
-                        className="field-input"
-                      />
-                    </Field>
-                    <Field id={`home-slide-alt-${slide.id}`} label="Descripción accesible" error={fieldError(`${prefix}.alt`)}>
-                      <input
-                        id={`home-slide-alt-${slide.id}`}
-                        value={slide.alt}
-                        maxLength={240}
-                        onChange={(event) => updateSlide(slide.id, { alt: event.target.value })}
-                        className="field-input"
-                      />
-                    </Field>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
       </section>
 
       <section className="surface-card space-y-5 p-5 sm:p-7">
@@ -419,7 +212,7 @@ export function HomePageContentEditor({ content, errors, onChange }: HomePageCon
       <section className="surface-card space-y-5 p-5 sm:p-7">
         <div>
           <h2 className="font-display text-2xl font-bold">Sección de productos destacados</h2>
-          <p className="mt-1 text-sm text-steel-dark">La selección de productos se sigue controlando desde cada producto.</p>
+          <p className="mt-1 text-sm text-steel-dark">Active “Mostrar en el carrusel de portada” en cada producto para incluirlo.</p>
         </div>
         <Field id="home-featured-title" label="Título" error={fieldError('featured_title')}>
           <input

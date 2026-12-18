@@ -62,6 +62,9 @@ export default async function ProductPage({ params }: { params: RouteParams }) {
 
   const images = getProductImages(product);
   const galleryMedia = product.images.length > 0 ? product.images : images;
+  const visibleGalleryMedia = product.is_featured
+    ? (images.length > 0 ? images : galleryMedia).slice(0, 1)
+    : galleryMedia;
   const rows: Array<[string, string]> = [
     ['SKU', product.sku],
     ...(product.material ? ([['Material', product.material]] as Array<[string, string]>) : []),
@@ -161,7 +164,7 @@ export default async function ProductPage({ params }: { params: RouteParams }) {
 
       <section className="bg-white py-10 sm:py-14">
         <div className="container grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <ProductGallery images={galleryMedia} name={product.name} />
+          <ProductGallery images={visibleGalleryMedia} name={product.name} />
 
           <div className="space-y-6">
             <div>

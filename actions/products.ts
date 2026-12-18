@@ -22,13 +22,96 @@ function specsToJson(rows: Array<{ key: string; value: string }>): Json {
   return result;
 }
 
+function generateProductSku(categorySlug: string, existingSkus: string[]): string {
+  const series = new Map<string, { max: number; width: number; count: number }>();
+  for (const sku of existingSkus) {
+    const match = sku.match(/^(.*?)(\d+)$/);
+    if (!match) continue;
+
+    const number = Number(match[2]);
+    if (!Number.isSafeInteger(number)) continue;
+    const current = series.get(match[1]);
+    series.set(match[1], {
+      max: Math.max(current?.max ?? 0, number),
+      width: Math.max(current?.width ?? 0, match[2].length),
+      count: (current?.count ?? 0) + 1,
+    });
+  }
+
+  const preferred = [...series.entries()].sort(
+    ([, a], [, b]) => b.count - a.count || b.max - a.max,
+  )[0];
+  const prefix = preferred?.[0] ?? `FRM-${categorySlug.split('-')[0].slice(0, 3).toUpperCase()}-`;
+  const nextNumber = (preferred?.[1].max ?? 0) + 1;
+  const width = preferred?.[1].width ?? 3;
+  return `${prefix}${String(nextNumber).padStart(width, '0')}`;
+}
+
 /** Crea o actualiza un producto (si viene `id`, actualiza). */
 export async function saveProductAction(input: unknown): Promise<ActionResult> {
   const ctx = await getAdminContext();
   if (!ctx) return UNAUTHORIZED_RESULT;
   const { supabase } = ctx;
 
-  const parsed = productSchema.safeParse(input);
+  let productInput = input;
+  if (typeof input === 'object' && input !== null && !Array.isArray(input)) {
+    const record = input as Record<string, unknown>;
+    if (
+      typeof record.category_id === 'string' &&
+      /^[0-9a-f-]{36}$/i.test(record.category_id) &&
+      (typeof record.sku !== 'string' || record.sku.trim() === '')
+    ) {
+      const { data: category, error: categoryError } = await supabase
+        .from('categories')
+        .select('slug')
+        .eq('id', record.category_id)
+        .maybeSingle();
+      if (categoryError) {
+        console.error('[saveProductAction] No se pudo consultar la categoría', categoryError.code, categoryError.message);
+        return { ok: false, message: 'No se pudo verificar la categoría para generar el SKU.', fieldErrors: { category_id: 'No se pudo verificar esta categoría' } };
+      }
+      if (!category) {
+        return { ok: false, message: 'La categoría seleccionada no existe.', fieldErrors: { category_id: 'Seleccione una categoría válida' } };
+      }
+
+      const { data: products, error: productsError } = await supabase
+        .from('products')
+        .select('sku')
+        .eq('category_id', record.category_id);
+      if (productsError) {
+        console.error('[saveProductAction] No se pudieron consultar los SKU de la categoría', productsError.code, productsError.message);
+        return { ok: false, message: 'No se pudieron consultar los SKU existentes para generar uno nuevo.' };
+      }
+
+      const existingSkus = (products ?? []).map(({ sku }) => sku);
+      let generatedSku = generateProductSku(category.slug, existingSkus);
+      let isUnique = false;
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const { data: conflict, error: conflictError } = await supabase
+          .from('products')
+          .select('id')
+          .eq('sku', generatedSku)
+          .maybeSingle();
+        if (conflictError) {
+          console.error('[saveProductAction] No se pudo comprobar el SKU generado', conflictError.code, conflictError.message);
+          return { ok: false, message: 'No se pudo comprobar si el SKU generado está disponible. Ingrese uno manualmente.', fieldErrors: { sku: 'No se pudo verificar este SKU' } };
+        }
+        if (!conflict || conflict.id === record.id) {
+          isUnique = true;
+          break;
+        }
+        existingSkus.push(generatedSku);
+        generatedSku = generateProductSku(category.slug, existingSkus);
+      }
+      if (!isUnique) {
+        return { ok: false, message: 'No se pudo generar un SKU único. Ingrese uno manualmente.', fieldErrors: { sku: 'Asigne un SKU manualmente' } };
+      }
+
+      productInput = { ...record, sku: generatedSku };
+    }
+  }
+
+  const parsed = productSchema.safeParse(productInput);
   if (!parsed.success) {
     return { ok: false, message: 'Revise los campos marcados.', fieldErrors: zodFieldErrors(parsed.error) };
   }
@@ -76,14 +159,14 @@ export async function saveProductAction(input: unknown): Promise<ActionResult> {
   return { ok: true, id: productId, message: 'Producto guardado correctamente.' };
 }
 
-function mapProductError(error: { code?: string; message?: string } | null): ActionResult {
+function mapProductError(error: { code?: string; message?: string; details?: string; hint?: string } | null): ActionResult {
   console.error('[saveProductAction]', error?.code, error?.message);
+  const diagnostic = [error?.message, error?.details, error?.hint].filter(Boolean).join(' ').toLowerCase();
   if (error?.code === '23505') {
-    const message = error.message ?? '';
-    if (message.includes('sku')) {
+    if (diagnostic.includes('sku')) {
       return { ok: false, message: 'Ya existe un producto con ese SKU.', fieldErrors: { sku: 'Este SKU ya está en uso' } };
     }
-    if (message.includes('slug')) {
+    if (diagnostic.includes('slug')) {
       return { ok: false, message: 'Ya existe un producto con ese slug.', fieldErrors: { slug: 'Este slug ya está en uso' } };
     }
   }
@@ -91,7 +174,23 @@ function mapProductError(error: { code?: string; message?: string } | null): Act
     return { ok: false, message: 'La categoría seleccionada no existe.', fieldErrors: { category_id: 'Categoría inválida' } };
   }
   if (error?.code === '23514') {
-    return { ok: false, message: 'Algún valor no cumple las restricciones de la base de datos. Revise el formulario.' };
+    const checks: Array<[string, string, string]> = [
+      ['products_sku_check', 'sku', 'El SKU debe tener entre 2 y 60 caracteres.'],
+      ['products_name_check', 'name', 'El nombre debe tener entre 2 y 160 caracteres.'],
+      ['products_slug_check', 'slug', 'El slug debe contener solo minúsculas, números y guiones.'],
+      ['products_short_description_check', 'short_description', 'La descripción corta supera los 300 caracteres.'],
+      ['products_full_description_check', 'full_description', 'La descripción completa supera los 5000 caracteres.'],
+      ['products_material_check', 'material', 'El material supera los 120 caracteres.'],
+      ['products_technical_specs_check', 'specs', 'Las especificaciones técnicas deben tener un formato válido.'],
+      ['products_features_check', 'features', 'No se permiten más de 20 características.'],
+      ['products_images_check', 'images', 'No se permiten más de 10 imágenes.'],
+      ['products_price_clp_check', 'price_clp', 'El precio debe ser un entero no negativo.'],
+    ];
+    const matched = checks.find(([constraint]) => diagnostic.includes(constraint));
+    if (matched) {
+      return { ok: false, message: matched[2], fieldErrors: { [matched[1]]: matched[2] } };
+    }
+    return { ok: false, message: 'La base de datos rechazó un valor por una restricción de producto. Revise SKU, slug, imágenes y límites de texto.' };
   }
   return { ok: false, message: 'No pudimos guardar el producto. Intente nuevamente.' };
 }

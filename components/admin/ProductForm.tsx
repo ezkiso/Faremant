@@ -112,7 +112,9 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         if (response.fieldErrors) {
           setErrors(response.fieldErrors);
           const firstKey = Object.keys(response.fieldErrors)[0];
-          if (firstKey) document.getElementById(`product-${firstKey.split('.')[0]}`)?.focus();
+          if (firstKey) {
+            window.requestAnimationFrame(() => focusFieldError(firstKey));
+          }
         }
       } catch {
         setResult({ ok: false, message: 'No pudimos guardar el producto. Revise su conexión e intente nuevamente.' });
@@ -121,6 +123,32 @@ export function ProductForm({ categories, product }: ProductFormProps) {
   };
 
   const err = (key: string) => errors[key];
+  const prefixedErr = (prefix: string) =>
+    Object.entries(errors).find(([key]) => key === prefix || key.startsWith(`${prefix}.`))?.[1];
+
+  const focusFieldError = (firstKey: string) => {
+    if (firstKey === 'images' || firstKey.startsWith('images.')) {
+      document.getElementById('product-images-input')?.focus();
+      return;
+    }
+    if (firstKey.startsWith('specs.')) {
+      const match = firstKey.match(/^specs\.(\d+)\.(key|value)$/);
+      if (match) {
+        const row = specs[Number(match[1])];
+        if (row) document.getElementById(`spec-${match[2]}-${row.id}`)?.focus();
+        return;
+      }
+    }
+    if (firstKey.startsWith('features.')) {
+      const match = firstKey.match(/^features\.(\d+)$/);
+      if (match) {
+        const row = features[Number(match[1])];
+        if (row) document.getElementById(`feature-${row.id}`)?.focus();
+        return;
+      }
+    }
+    document.getElementById(`product-${firstKey}`)?.focus();
+  };
 
   return (
     <form
@@ -138,8 +166,8 @@ export function ProductForm({ categories, product }: ProductFormProps) {
           <Field id="product-name" label="Nombre del producto *" error={err('name')}>
             <input id="product-name" value={name} maxLength={160} onChange={(e) => onNameChange(e.target.value)} aria-invalid={Boolean(err('name'))} className="field-input" />
           </Field>
-          <Field id="product-sku" label="SKU *" error={err('sku')} hint="Código único. Se guarda en mayúsculas (ej. FRM-PAB-001).">
-            <input id="product-sku" value={sku} maxLength={60} onChange={(e) => setSku(e.target.value)} aria-invalid={Boolean(err('sku'))} className="field-input" />
+          <Field id="product-sku" label="SKU (opcional)" error={err('sku')} hint="Código único. Si lo deja vacío, se genera según los SKU existentes en la categoría.">
+            <input id="product-sku" value={sku} maxLength={60} onChange={(e) => setSku(e.target.value)} aria-invalid={Boolean(err('sku'))} placeholder="Se asignará automáticamente" className="field-input" />
           </Field>
           <Field id="product-slug" label="Slug (URL) *" error={err('slug')} hint="Se genera desde el nombre. Aparece en /catalogo/<slug>.">
             <input
@@ -165,7 +193,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
             </select>
           </Field>
           <Field id="product-material" label="Material" error={err('material')}>
-            <input id="product-material" value={material} maxLength={120} onChange={(e) => setMaterial(e.target.value)} placeholder="Acero inoxidable AISI 304" className="field-input" />
+            <input id="product-material" value={material} maxLength={120} onChange={(e) => setMaterial(e.target.value)} aria-invalid={Boolean(err('material'))} placeholder="Acero inoxidable AISI 304" className="field-input" />
           </Field>
           <Field id="product-price_clp" label="Precio referencial (CLP)" error={err('price_clp')} hint="Opcional. Solo se muestra si activa “Mostrar precios” en Configuración.">
             <input id="product-price_clp" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))} aria-invalid={Boolean(err('price_clp'))} className="field-input" />
@@ -173,11 +201,11 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         </div>
 
         <Field id="product-short_description" label="Descripción corta" error={err('short_description')} hint={`${shortDescription.length}/300 caracteres. Se usa en tarjetas y buscadores.`}>
-          <textarea id="product-short_description" rows={2} maxLength={300} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} className="field-input resize-y" />
+          <textarea id="product-short_description" rows={2} maxLength={300} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} aria-invalid={Boolean(err('short_description'))} className="field-input resize-y" />
         </Field>
 
         <Field id="product-full_description" label="Descripción completa" error={err('full_description')} hint="Separe los párrafos con una línea en blanco.">
-          <textarea id="product-full_description" rows={6} maxLength={5000} value={fullDescription} onChange={(e) => setFullDescription(e.target.value)} className="field-input resize-y" />
+          <textarea id="product-full_description" rows={6} maxLength={5000} value={fullDescription} onChange={(e) => setFullDescription(e.target.value)} aria-invalid={Boolean(err('full_description'))} className="field-input resize-y" />
         </Field>
 
         <div className="flex flex-wrap gap-6">
@@ -187,7 +215,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
           </label>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="h-4 w-4 rounded border-steel-light text-brand" />
-            Destacado en la portada
+            Mostrar en el carrusel de portada
           </label>
         </div>
       </section>
@@ -204,7 +232,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
               void discardUploadedImageAction(url);
             }
           }}
-          error={err('images')}
+          error={prefixedErr('images')}
         />
       </section>
 

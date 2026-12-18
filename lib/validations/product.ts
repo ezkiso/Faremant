@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isProductImageUrl } from '@/lib/storage';
+import { isValidProductMediaUrl } from '@/lib/storage';
 
 function optionalText(max: number, message: string) {
   return z
@@ -63,7 +63,7 @@ export const productSchema = z.object({
     .array(z.string().trim().min(1, 'La característica no puede estar vacía').max(200, 'Máximo 200 caracteres'))
     .max(20, 'Máximo 20 características'),
   images: z
-    .array(z.string().refine(isProductImageUrl, 'Imagen no válida'))
+    .array(z.string().refine(isValidProductMediaUrl, 'Imagen no válida'))
     .max(10, 'Máximo 10 imágenes por producto'),
   price_clp: z
     .number({ invalid_type_error: 'Precio inválido' })

@@ -31,7 +31,6 @@ function InstagramGlyph({ className }: { className?: string }) {
 const QUICK_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/catalogo', label: 'Catálogo Clínico' },
-  { href: '/#footer', label: 'Nosotros' },
   { href: '/cotizar', label: 'Solicitar cotización' },
 ] as const;
 

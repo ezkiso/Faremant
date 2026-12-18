@@ -63,20 +63,20 @@ export default async function HomePage() {
       {/* Héroe */}
       <section className="relative overflow-hidden bg-clinical">
         <HeroWaves idPrefix="home-hero" />
-        <div className={`container relative grid items-center gap-10 pb-24 pt-12 sm:pb-28 sm:pt-16 lg:gap-14 lg:pb-32 lg:pt-20 ${carouselProducts.length > 0 ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
+        <div className={`container relative grid items-center gap-6 pb-16 pt-6 sm:gap-8 sm:pb-20 sm:pt-8 lg:gap-10 lg:pb-20 lg:pt-10 ${carouselProducts.length > 0 ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-brand shadow-sm ring-1 ring-steel-light">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand shadow-sm ring-1 ring-steel-light sm:text-sm">
               <BedDouble className="h-4 w-4" aria-hidden="true" />
               {settings.slogan ?? 'Soluciones que mantienen la salud'}
             </p>
-            <h1 className="mt-5 text-balance font-display text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[1.02] sm:mt-4 sm:text-5xl lg:text-6xl">
               {settings.hero_title ?? 'Calidad y Confianza en Equipos Médicos'}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-steel-dark">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-steel-dark sm:mt-4 sm:text-lg">
               {settings.hero_subtitle ??
                 'Equipamiento clínico en acero inoxidable para consultas, clínicas, hospitales y pabellones quirúrgicos.'}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row">
               <Link href="/catalogo" className="btn-primary btn-lg">
                 {homeContent.hero_primary_label}
               </Link>
@@ -88,7 +88,7 @@ export default async function HomePage() {
           {carouselProducts.length > 0 && (
             <div className="relative">
               <CatalogCarousel products={carouselProducts} eyebrow={homeContent.carousel_eyebrow} />
-              <Link href="/catalogo" className="btn-primary mt-4 w-full">
+              <Link href="/catalogo" className="btn-primary mt-3 w-full">
                 {homeContent.catalog_button_label}
               </Link>
             </div>

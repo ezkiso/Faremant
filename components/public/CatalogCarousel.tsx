@@ -30,7 +30,7 @@ export function CatalogCarousel({ products, eyebrow }: CatalogCarouselProps) {
       aria-label="Productos del catálogo"
       className="overflow-hidden rounded-3xl border border-steel-light/70 bg-white shadow-panel"
     >
-      <div className="steel-stage relative aspect-square">
+      <div className="steel-stage relative aspect-[16/10]">
         <Link href={`/catalogo/${product.slug}`} aria-label={`Ver ${product.name}`}>
           {image ? (
             <Image
@@ -40,7 +40,7 @@ export function CatalogCarousel({ products, eyebrow }: CatalogCarouselProps) {
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               priority={currentIndex === 0}
-              className="object-contain p-4 transition-opacity duration-300 sm:p-6"
+              className="object-contain p-3 transition-opacity duration-300 sm:p-5"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-steel">Imagen no disponible</div>
@@ -67,11 +67,11 @@ export function CatalogCarousel({ products, eyebrow }: CatalogCarouselProps) {
           </>
         )}
       </div>
-      <div className="border-t border-steel-light/70 p-5">
+      <div className="border-t border-steel-light/70 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-brand">{eyebrow}</p>
-            <Link href={`/catalogo/${product.slug}`} className="mt-1 block truncate font-display text-2xl font-bold leading-tight hover:text-brand">
+            <Link href={`/catalogo/${product.slug}`} className="mt-1 block truncate font-display text-xl font-bold leading-tight hover:text-brand">
               {product.name}
             </Link>
             {product.categories && <p className="mt-1 text-xs text-steel">{product.categories.name}</p>}
@@ -81,7 +81,7 @@ export function CatalogCarousel({ products, eyebrow }: CatalogCarouselProps) {
           </span>
         </div>
         {products.length > 1 && (
-          <div className="mt-4 flex justify-center gap-2" aria-label="Seleccionar producto">
+          <div className="mt-3 flex justify-center gap-2" aria-label="Seleccionar producto">
             {products.map((slide, index) => (
               <button
                 key={slide.id}

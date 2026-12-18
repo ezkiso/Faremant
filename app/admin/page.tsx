@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ClipboardList, Hourglass, Inbox, Package } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { StatusBadge } from '@/components/admin/StatusBadge';
-import { getNewQuotesCount } from '@/lib/data/admin';
+import { getAdminQuoteCounts } from '@/lib/data/admin';
 import { createClient } from '@/lib/supabase/server';
 import { cn, formatDateTime } from '@/lib/utils';
 import type { QuoteRow } from '@/types/database';
@@ -24,11 +24,9 @@ type Metric = {
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
-  const [products, newQuotes, inReview, allQuotes, recent] = await Promise.all([
+  const [products, quoteCounts, recent] = await Promise.all([
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('is_active', true),
-    getNewQuotesCount(),
-    supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'en_revision'),
-    supabase.from('quotes').select('id', { count: 'exact', head: true }),
+    getAdminQuoteCounts(),
     supabase
       .from('quotes')
       .select('id, quote_number, institution_name, contact_name, status, created_at')
@@ -36,7 +34,9 @@ export default async function AdminDashboardPage() {
       .limit(5),
   ]);
 
+  const newQuotes = quoteCounts.nueva;
   const recentQuotes: RecentQuote[] = recent.data ?? [];
+  const allQuotes = Object.values(quoteCounts).reduce((total, count) => total + count, 0);
 
   const metrics: Metric[] = [
     {
@@ -56,14 +56,14 @@ export default async function AdminDashboardPage() {
     },
     {
       label: 'Cotizaciones en proceso',
-      value: inReview.count ?? 0,
+      value: quoteCounts.en_revision,
       hint: 'En revisión por el equipo comercial',
       icon: Hourglass,
       href: '/admin/cotizaciones?estado=en_revision',
     },
     {
       label: 'Total histórico',
-      value: allQuotes.count ?? 0,
+      value: allQuotes,
       hint: 'Solicitudes recibidas desde el inicio',
       icon: ClipboardList,
       href: '/admin/cotizaciones',

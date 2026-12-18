@@ -119,9 +119,11 @@ export async function getCarouselProducts(): Promise<ProductWithCategory[]> {
     .eq('is_in_carousel', true)
     .order('created_at', { ascending: false });
   if (error) {
+    if (error.code === '42703' && error.message.includes('is_in_carousel')) {
+      console.warn('[getCarouselProducts] Falta aplicar supabase/migrations/005_independent_product_carousel.sql; se usarán los productos destacados.');
+      return getFeaturedProducts(6);
+    }
     logDataError('getCarouselProducts', error);
-    // Keep the existing carousel visible until migration 005 adds its independent flag.
-    if (error.code === '42703') return getFeaturedProducts(6);
     return [];
   }
   return (data ?? []) as unknown as ProductWithCategory[];

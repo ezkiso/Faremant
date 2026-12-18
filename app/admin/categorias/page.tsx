@@ -7,14 +7,28 @@ export const metadata: Metadata = { title: 'Categorías' };
 
 export default async function AdminCategoriesPage() {
   const supabase = await createClient();
-  const [{ data: categories }, { data: productRows }] = await Promise.all([
+  const [{ data: categories, error: categoriesError }, { data: productCounts, error: countsError }] = await Promise.all([
     supabase.from('categories').select('*').order('display_order', { ascending: true }),
-    supabase.from('products').select('category_id'),
+    supabase.rpc('admin_category_product_counts'),
   ]);
 
+  if (categoriesError) console.error('[AdminCategoriesPage:categories]', categoriesError.code, categoriesError.message);
+
   const counts = new Map<string, number>();
-  for (const row of productRows ?? []) {
-    counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
+  if (countsError) {
+    console.error('[AdminCategoriesPage:counts]', countsError.code, countsError.message);
+    const { data: productRows, error: productsError } = await supabase.from('products').select('category_id');
+    if (productsError) {
+      console.error('[AdminCategoriesPage:counts:fallback]', productsError.code, productsError.message);
+    } else {
+      for (const row of productRows ?? []) {
+        counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
+      }
+    }
+  } else {
+    for (const row of productCounts ?? []) {
+      counts.set(row.category_id, Number(row.product_count));
+    }
   }
 
   return (

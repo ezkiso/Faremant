@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Pagination } from '@/components/admin/Pagination';
 import { StatusBadge } from '@/components/admin/StatusBadge';
+import { getAdminQuoteCounts } from '@/lib/data/admin';
 import { sanitizeSearchTerm } from '@/lib/data/public';
 import { createClient } from '@/lib/supabase/server';
 import { cn, formatDateTime } from '@/lib/utils';
@@ -33,11 +34,6 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
 
   const supabase = await createClient();
 
-  const countQueriesPromise = Promise.all([
-    supabase.from('quotes').select('id', { count: 'exact', head: true }),
-    ...QUOTE_STATUSES.map((s) => supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('status', s)),
-  ]);
-
   let query = supabase
     .from('quotes')
     .select('id, quote_number, institution_name, rut_empresa, contact_name, email, status, created_at', { count: 'exact' })
@@ -50,14 +46,11 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
   }
 
   const from = (page - 1) * PAGE_SIZE;
-  const [countQueries, { data, count, error }] = await Promise.all([
-    countQueriesPromise,
+  const [quoteCounts, { data, count, error }] = await Promise.all([
+    getAdminQuoteCounts(),
     query.range(from, from + PAGE_SIZE - 1),
   ]);
-  const totalAll = countQueries[0].count ?? 0;
-  const countByStatus = new Map<QuoteStatus, number>(
-    QUOTE_STATUSES.map((s, index) => [s, countQueries[index + 1]?.count ?? 0]),
-  );
+  const totalAll = Object.values(quoteCounts).reduce((total, statusCount) => total + statusCount, 0);
   if (error) console.error('[AdminQuotesPage]', error.message);
 
   const quotes: QuoteListItem[] = data ?? [];
@@ -75,7 +68,7 @@ export default async function AdminQuotesPage({ searchParams }: { searchParams: 
 
   const tabs: Array<{ key: QuoteStatus | null; label: string; count: number }> = [
     { key: null, label: 'Todas', count: totalAll },
-    ...QUOTE_STATUSES.map((s) => ({ key: s, label: QUOTE_STATUS_LABELS[s], count: countByStatus.get(s) ?? 0 })),
+    ...QUOTE_STATUSES.map((s) => ({ key: s, label: QUOTE_STATUS_LABELS[s], count: quoteCounts[s] })),
   ];
 
   return (

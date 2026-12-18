@@ -47,7 +47,13 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     categoriesQuery,
     query.range(from, from + PAGE_SIZE - 1),
   ]);
-  if (error) console.error('[AdminProductsPage]', error.message);
+  if (error) {
+    if (error.code === '42703' && error.message.includes('is_in_carousel')) {
+      console.warn('[AdminProductsPage] Falta aplicar supabase/migrations/005_independent_product_carousel.sql.');
+    } else {
+      console.error('[AdminProductsPage]', error.code, error.message);
+    }
+  }
 
   const products = data ?? [];
   const total = count ?? 0;
@@ -105,7 +111,20 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       </form>
 
       <div className="surface-card overflow-hidden">
-        {products.length === 0 ? (
+        {error ? (
+          <div role="alert" className="m-4 rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+            <p className="font-semibold">No se pudo cargar la lista de productos.</p>
+            {error.code === '42703' && error.message.includes('is_in_carousel') ? (
+              <p className="mt-1">
+                La base de datos aún no tiene la columna del carrusel. Ejecute primero la migración
+                <code className="mx-1 rounded bg-amber-100 px-1">005_independent_product_carousel.sql</code>
+                y vuelva a cargar esta página.
+              </p>
+            ) : (
+              <p className="mt-1">Revise la conexión con la base de datos e inténtelo nuevamente.</p>
+            )}
+          </div>
+        ) : products.length === 0 ? (
           <div className="p-10 text-center">
             <p className="font-semibold">No hay productos con esos filtros.</p>
             <Link href="/admin/productos/nuevo" className="btn-primary mt-4">Crear el primer producto</Link>

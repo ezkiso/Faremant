@@ -307,6 +307,14 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      admin_category_product_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: { category_id: string; product_count: number }[];
+      };
+      admin_quote_status_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: { status: string; quote_count: number }[];
+      };
       submit_quote: {
         Args: SubmitQuoteArgs;
         Returns: string;

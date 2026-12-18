@@ -76,6 +76,7 @@ export type ProductRow = {
   images: string[];
   price_clp: number | null;
   is_featured: boolean;
+  is_in_carousel: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -95,6 +96,7 @@ export type ProductInsert = {
   images?: string[];
   price_clp?: number | null;
   is_featured?: boolean;
+  is_in_carousel?: boolean;
   is_active?: boolean;
   created_at?: string;
   updated_at?: string;
@@ -172,6 +174,8 @@ export type HomePillar = {
 export type HomePageContent = {
   hero_primary_label: string;
   hero_secondary_label: string;
+  carousel_eyebrow: string;
+  catalog_button_label: string;
   about_title: string;
   about_description: string;
   pillars: HomePillar[];

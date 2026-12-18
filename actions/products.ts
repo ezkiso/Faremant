@@ -130,6 +130,7 @@ export async function saveProductAction(input: unknown): Promise<ActionResult> {
     images: data.images,
     price_clp: data.price_clp,
     is_featured: data.is_featured,
+    is_in_carousel: data.is_in_carousel,
     is_active: data.is_active,
   };
 
@@ -221,18 +222,24 @@ export async function deleteProductAction(id: string): Promise<ActionResult> {
 
 export async function setProductFlagAction(
   id: string,
-  field: 'is_active' | 'is_featured',
+  field: 'is_active' | 'is_featured' | 'is_in_carousel',
   value: boolean,
 ): Promise<ActionResult> {
   const ctx = await getAdminContext();
   if (!ctx) return UNAUTHORIZED_RESULT;
-  if (!/^[0-9a-f-]{36}$/i.test(id) || (field !== 'is_active' && field !== 'is_featured')) {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['is_active', 'is_featured', 'is_in_carousel'].includes(field)) {
     return { ok: false, message: 'Solicitud inválida.' };
   }
 
   const { data, error } = await ctx.supabase
     .from('products')
-    .update(field === 'is_active' ? { is_active: value } : { is_featured: value })
+    .update(
+      field === 'is_active'
+        ? { is_active: value }
+        : field === 'is_featured'
+          ? { is_featured: value }
+          : { is_in_carousel: value },
+    )
     .eq('id', id)
     .select('slug')
     .maybeSingle();

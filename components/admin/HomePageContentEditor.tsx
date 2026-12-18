@@ -100,6 +100,33 @@ export function HomePageContentEditor({ content, errors, onChange }: HomePageCon
 
       <section className="surface-card space-y-5 p-5 sm:p-7">
         <div>
+          <h2 className="font-display text-2xl font-bold">Carrusel de productos</h2>
+          <p className="mt-1 text-sm text-steel-dark">Los productos se agregan desde su ficha. Aquí puede editar los textos del carrusel.</p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="home-carousel-eyebrow" label="Etiqueta" error={fieldError('carousel_eyebrow')}>
+            <input
+              id="home-carousel-eyebrow"
+              value={content.carousel_eyebrow}
+              maxLength={40}
+              onChange={(event) => update('carousel_eyebrow', event.target.value)}
+              className="field-input"
+            />
+          </Field>
+          <Field id="home-catalog-button-label" label="Botón al catálogo" error={fieldError('catalog_button_label')}>
+            <input
+              id="home-catalog-button-label"
+              value={content.catalog_button_label}
+              maxLength={60}
+              onChange={(event) => update('catalog_button_label', event.target.value)}
+              className="field-input"
+            />
+          </Field>
+        </div>
+      </section>
+
+      <section className="surface-card space-y-5 p-5 sm:p-7">
+        <div>
           <h2 className="font-display text-2xl font-bold">Propuesta de valor</h2>
           <p className="mt-1 text-sm text-steel-dark">Edite el título, descripción y características que aparecen en la portada.</p>
         </div>
@@ -212,7 +239,7 @@ export function HomePageContentEditor({ content, errors, onChange }: HomePageCon
       <section className="surface-card space-y-5 p-5 sm:p-7">
         <div>
           <h2 className="font-display text-2xl font-bold">Sección de productos destacados</h2>
-          <p className="mt-1 text-sm text-steel-dark">Active “Mostrar en el carrusel de portada” en cada producto para incluirlo.</p>
+          <p className="mt-1 text-sm text-steel-dark">Active “Destacado en la portada” en cada producto para incluirlo.</p>
         </div>
         <Field id="home-featured-title" label="Título" error={fieldError('featured_title')}>
           <input

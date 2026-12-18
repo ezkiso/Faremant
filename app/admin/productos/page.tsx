@@ -24,7 +24,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const params = await searchParams;
   const q = sanitizeSearchTerm(first(params.q) ?? '');
   const categoria = first(params.categoria) ?? '';
-  const estado = ['activos', 'inactivos', 'destacados'].includes(first(params.estado) ?? '') ? first(params.estado)! : '';
+  const estado = ['activos', 'inactivos', 'destacados', 'carrusel'].includes(first(params.estado) ?? '') ? first(params.estado)! : '';
   const page = Math.min(500, Math.max(1, parseInt(first(params.page) ?? '1', 10) || 1));
 
   const supabase = await createClient();
@@ -32,7 +32,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
 
   let query = supabase
     .from('products')
-    .select('id, category_id, sku, name, slug, material, images, is_featured, is_active, categories(id, name, slug)', { count: 'exact' })
+    .select('id, category_id, sku, name, slug, material, images, is_featured, is_in_carousel, is_active, categories(id, name, slug)', { count: 'exact' })
     .order('created_at', { ascending: false });
 
   if (q) query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%,material.ilike.%${q}%`);
@@ -40,6 +40,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   if (estado === 'activos') query = query.eq('is_active', true);
   if (estado === 'inactivos') query = query.eq('is_active', false);
   if (estado === 'destacados') query = query.eq('is_featured', true);
+  if (estado === 'carrusel') query = query.eq('is_in_carousel', true);
 
   const from = (page - 1) * PAGE_SIZE;
   const [{ data: categories }, { data, count, error }] = await Promise.all([
@@ -96,7 +97,8 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             <option value="">Todos los estados</option>
             <option value="activos">Activos</option>
             <option value="inactivos">Inactivos</option>
-            <option value="destacados">En carrusel</option>
+            <option value="destacados">Destacados</option>
+            <option value="carrusel">En carrusel</option>
           </select>
         </div>
         <button type="submit" className="btn-navy">Filtrar</button>
@@ -138,11 +140,12 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
                         <ActiveBadge active={product.is_active} />
-                        {product.is_featured && <span className="badge">En carrusel</span>}
+                        {product.is_featured && <span className="badge">Destacado</span>}
+                        {product.is_in_carousel && <span className="badge">En carrusel</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <ProductRowActions id={product.id} slug={product.slug} name={product.name} isActive={product.is_active} isFeatured={product.is_featured} />
+                      <ProductRowActions id={product.id} slug={product.slug} name={product.name} isActive={product.is_active} isFeatured={product.is_featured} isInCarousel={product.is_in_carousel} />
                     </td>
                   </tr>
                 ))}

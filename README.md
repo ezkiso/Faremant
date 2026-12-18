@@ -12,7 +12,8 @@ Contiene el proyecto completo (Fase 1 + Fase 2) listo para instalar.
    - Proyecto nuevo: ejecutar `supabase/schema.sql` completo.
    - Proyecto existente: ejecutar las migraciones pendientes. `002_submit_quote_sin_productos.sql`
      habilita cotizaciones de proyecto a medida; `003_editable_homepage_content.sql` habilita la edición de la portada;
-     `004_product_carousel.sql` reemplaza el carrusel editable por la selección de productos desde su ficha.
+     `004_product_carousel.sql` simplifica la selección del carrusel; `005_independent_product_carousel.sql`
+     separa el carrusel de los productos destacados.
 4. Supabase > Authentication: desactivar "Allow new users to sign up" y crear el usuario administrador.
 5. `npm run dev` y abrir http://localhost:3000
 

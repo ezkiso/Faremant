@@ -63,6 +63,7 @@ create table if not exists public.products (
                     check (cardinality(images) <= 10),
   price_clp         integer check (price_clp is null or price_clp >= 0),
   is_featured       boolean not null default false,
+  is_in_carousel    boolean not null default false,
   is_active         boolean not null default true,
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now()
@@ -117,6 +118,8 @@ create table if not exists public.site_settings (
   home_content    jsonb not null default '{
     "hero_primary_label": "Explorar Catálogo",
     "hero_secondary_label": "Solicitar cotización",
+    "carousel_eyebrow": "Productos del catálogo",
+    "catalog_button_label": "Explorar catálogo completo",
     "about_title": "Equipamiento pensado para el entorno clínico",
     "about_description": "En FAREMANT SPA reunimos experiencia en equipamiento clínico y acero inoxidable para apoyar el trabajo diario de consultas, hospitales y centros de salud.",
     "pillars": [
@@ -150,6 +153,9 @@ create index if not exists products_category_id_idx
 
 create index if not exists products_featured_idx
   on public.products (created_at desc) where is_active and is_featured;
+
+create index if not exists products_carousel_idx
+  on public.products (created_at desc) where is_active and is_in_carousel;
 
 create index if not exists products_active_created_idx
   on public.products (created_at desc) where is_active;
@@ -480,7 +486,7 @@ insert into public.products (
   category_id, sku, name, slug,
   short_description, full_description, material,
   technical_specs, features, images,
-  is_featured, is_active
+  is_featured, is_in_carousel, is_active
 )
 select
   c.id,
@@ -507,6 +513,7 @@ select
   ],
   '{}'::text[],
   true,
+  true,
   true
 from public.categories c
 where c.slug = 'pabellon-quirurgico'
@@ -520,10 +527,10 @@ on conflict (slug) do nothing;
 
 insert into public.products (
   category_id, sku, name, slug, short_description, full_description,
-  material, technical_specs, features, images, is_featured, is_active
+  material, technical_specs, features, images, is_featured, is_in_carousel, is_active
 )
 select c.id, v.sku, v.name, v.slug, v.short_description, v.full_description, v.material,
-       v.technical_specs, v.features, v.images, v.is_featured, true
+       v.technical_specs, v.features, v.images, v.is_featured, true, true
 from (
   values
     ('pabellon-quirurgico','FRM-PAB-001','Alargador para Pabellón','alargador-para-pabellon','Torre de acero inoxidable con ganchos y base rodante.','Alargador fabricado en acero inoxidable para pabellones quirúrgicos. Incorpora columna estructural, ganchos de apoyo y base con ruedas.','Acero inoxidable','{"estructura":"Columna reforzada","ruedas":"4 ruedas giratorias","acabado":"Acero inoxidable satinado"}'::jsonb,array['Acero inoxidable','Base con ruedas','Ganchos laterales y superiores'],array['/instagram/post-02.jpg'],true),

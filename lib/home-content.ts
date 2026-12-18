@@ -3,6 +3,8 @@ import type { HomePageContent } from '@/types/database';
 export const DEFAULT_HOME_CONTENT: HomePageContent = {
   hero_primary_label: 'Explorar Catálogo',
   hero_secondary_label: 'Solicitar cotización',
+  carousel_eyebrow: 'Productos del catálogo',
+  catalog_button_label: 'Explorar catálogo completo',
   about_title: 'Equipamiento pensado para el entorno clínico',
   about_description:
     'En FAREMANT SPA reunimos experiencia en equipamiento clínico y acero inoxidable para apoyar el trabajo diario de consultas, hospitales y centros de salud.',

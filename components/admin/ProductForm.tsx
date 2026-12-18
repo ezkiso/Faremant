@@ -61,6 +61,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
   const [material, setMaterial] = useState(product?.material ?? '');
   const [price, setPrice] = useState(product?.price_clp !== null && product?.price_clp !== undefined ? String(product.price_clp) : '');
   const [isFeatured, setIsFeatured] = useState(product?.is_featured ?? false);
+  const [isInCarousel, setIsInCarousel] = useState(product?.is_in_carousel ?? false);
   const [isActive, setIsActive] = useState(product?.is_active ?? true);
   const [specs, setSpecs] = useState<Row[]>(() => specsFromProduct(product));
   const [features, setFeatures] = useState<Row[]>(() =>
@@ -96,6 +97,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
       images,
       price_clp: trimmedPrice === '' ? null : Number(trimmedPrice),
       is_featured: isFeatured,
+      is_in_carousel: isInCarousel,
       is_active: isActive,
     };
 
@@ -215,6 +217,10 @@ export function ProductForm({ categories, product }: ProductFormProps) {
           </label>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="h-4 w-4 rounded border-steel-light text-brand" />
+            Destacado en la portada
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={isInCarousel} onChange={(e) => setIsInCarousel(e.target.checked)} className="h-4 w-4 rounded border-steel-light text-brand" />
             Mostrar en el carrusel de portada
           </label>
         </div>

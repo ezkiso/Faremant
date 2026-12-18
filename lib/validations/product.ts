@@ -72,6 +72,7 @@ export const productSchema = z.object({
     .max(999_999_999, 'Precio demasiado alto')
     .nullable(),
   is_featured: z.boolean(),
+  is_in_carousel: z.boolean(),
   is_active: z.boolean(),
 });
 

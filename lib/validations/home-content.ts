@@ -12,6 +12,8 @@ export const homePillarSchema = z.object({
 export const homePageContentSchema = z.object({
   hero_primary_label: z.string().trim().min(2).max(60),
   hero_secondary_label: z.string().trim().min(2).max(60),
+  carousel_eyebrow: z.string().trim().min(2).max(40),
+  catalog_button_label: z.string().trim().min(2).max(60),
   about_title: z.string().trim().min(3).max(160),
   about_description: z.string().trim().min(3).max(700),
   pillars: z.array(homePillarSchema).min(1, 'Agregue al menos una característica').max(6),

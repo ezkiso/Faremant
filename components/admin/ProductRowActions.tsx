@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { ExternalLink, Pencil, Star, Trash2 } from 'lucide-react';
+import { ExternalLink, Images, Pencil, Star, Trash2 } from 'lucide-react';
 import { deleteProductAction, setProductFlagAction } from '@/actions/products';
 import { ConfirmButton } from '@/components/admin/ConfirmButton';
 import { cn } from '@/lib/utils';
@@ -14,14 +14,15 @@ type ProductRowActionsProps = {
   name: string;
   isActive: boolean;
   isFeatured: boolean;
+  isInCarousel: boolean;
 };
 
-export function ProductRowActions({ id, slug, name, isActive, isFeatured }: ProductRowActionsProps) {
+export function ProductRowActions({ id, slug, name, isActive, isFeatured, isInCarousel }: ProductRowActionsProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = (field: 'is_active' | 'is_featured', value: boolean) => {
+  const toggle = (field: 'is_active' | 'is_featured' | 'is_in_carousel', value: boolean) => {
     setError(null);
     startTransition(async () => {
       const result = await setProductFlagAction(id, field, value);
@@ -38,10 +39,20 @@ export function ProductRowActions({ id, slug, name, isActive, isFeatured }: Prod
           disabled={isPending}
           onClick={() => toggle('is_featured', !isFeatured)}
           aria-pressed={isFeatured}
-          aria-label={isFeatured ? `Quitar ${name} del carrusel` : `Agregar ${name} al carrusel`}
+          aria-label={isFeatured ? `Quitar ${name} de destacados` : `Agregar ${name} a destacados`}
           className={cn('rounded-lg p-2 hover:bg-clinical', isFeatured ? 'text-amber-500' : 'text-steel')}
         >
           <Star className="h-4 w-4" fill={isFeatured ? 'currentColor' : 'none'} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => toggle('is_in_carousel', !isInCarousel)}
+          aria-pressed={isInCarousel}
+          aria-label={isInCarousel ? `Quitar ${name} del carrusel` : `Agregar ${name} al carrusel`}
+          className={cn('rounded-lg p-2 hover:bg-clinical', isInCarousel ? 'text-brand' : 'text-steel')}
+        >
+          <Images className="h-4 w-4" aria-hidden="true" />
         </button>
         <button
           type="button"

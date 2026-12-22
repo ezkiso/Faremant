@@ -9,7 +9,7 @@ import { absoluteUrl, serializeJsonLd } from '@/lib/seo';
 import type { HomePillarIcon } from '@/types/database';
 
 export const metadata: Metadata = {
-  title: { absolute: 'FAREMANT SPA | Equipos médicos en acero inoxidable' },
+  title: { absolute: 'FAREMANT' },
   description:
     'Equipamiento clínico en acero inoxidable para consultas, clínicas, hospitales y pabellones quirúrgicos en Chile.',
 };
@@ -49,6 +49,7 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: settings.company_name,
+    alternateName: 'FAREMANT',
     url: absoluteUrl('/'),
     inLanguage: 'es-CL',
   };

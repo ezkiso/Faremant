@@ -22,8 +22,8 @@ const fontDisplay = Barlow_Condensed({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
-    template: '%s | FAREMANT SPA',
+    default: 'FAREMANT',
+    template: '%s | FAREMANT',
   },
   description: siteDescription,
   applicationName: 'FAREMANT SPA',
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_CL',
     siteName: 'FAREMANT SPA',
-    title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
+    title: 'FAREMANT',
     description: siteDescription,
     url: SITE_URL,
     images: [
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FAREMANT SPA | Equipos médicos en acero inoxidable',
+    title: 'FAREMANT',
     description: siteDescription,
     images: [absoluteUrl('/brand/og-image-logo.png')],
   },
